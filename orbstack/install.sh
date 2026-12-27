@@ -37,9 +37,10 @@ try() {
 }
 
 say "files"
+# The list of changed files stays until the end, so a run after a failure still knows them.
 mkdir -p "$state"
 command -v python3 >/dev/null || { "${apt[@]}" update && "${apt[@]}" install python3; }
-python3 "$new/orbstack/place.py" "$new" "$src" | tee "$state/files.log"
+python3 "$new/orbstack/place.py" "$new" "$src" | tee -a "$state/files.log"
 rm -rf "$src"
 mv "$new" "$src"
 printf 'T3OS_USER=%s\nT3CODE_CHANNEL=%s\nT3OS_INSTALL_PING=0\nT3OS_PLATFORM=orbstack\n' "$user" "$channel" >/etc/t3os/settings
@@ -83,8 +84,8 @@ if $first || grep -qE '/etc/t3os/AGENTS.md|t3os-desktop-setup|packages.sh' "$sta
 fi
 
 say "Tailscale"
-command -v tailscale >/dev/null || curl -fsSL https://tailscale.com/install.sh | sh
-tailscale set --operator="$user" || problems+=("Tailscale operator")
+{ command -v tailscale >/dev/null || curl -fsSL https://tailscale.com/install.sh | sh; } &&
+  tailscale set --operator="$user" || problems+=("Tailscale")
 systemctl enable t3os-tailscale.service
 systemctl start --no-block t3os-tailscale.service
 
@@ -159,13 +160,14 @@ except (OSError, IndexError, ValueError):
     last = None
 same = last and all(last.get(key) == line[key] for key in ("version", "commit", "modified"))
 if last and not same:
-    kept = [text.split(" ", 1)[1].strip() for text in open("/var/lib/t3os/files.log") if text.startswith("kept ")]
+    kept = sorted({text.split(" ", 1)[1].strip() for text in open("/var/lib/t3os/files.log") if text.startswith("kept ")})
     line.update(kind="updated", **{"from": {"version": last.get("version"), "commit": last.get("commit")}}, applied=["orbstack"], kept=kept)
 if not same:
     with open(path, "a") as file:
         file.write(json.dumps(line) + "\n")
 PY
 chmod 644 "$history"
+rm "$state/files.log"
 touch "$state/done"
 # /tmp moves to the disk, and the new file limits count, only after a restart.
 if $first || [[ $(findmnt -no FSTYPE /tmp) == tmpfs ]]; then touch /run/t3os-restart; fi

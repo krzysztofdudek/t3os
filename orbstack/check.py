@@ -15,7 +15,7 @@ import threading
 import time
 import uuid
 
-SERVER = "/usr/local/lib/t3os/desktop_mcp.py"
+SERVER = ["/usr/bin/python3", "/usr/local/lib/t3os/desktop_mcp.py"]
 PAGE = ("data:text/html,<title>empty</title><body style='font:40px sans-serif;background:{color}'>{name}<br>"
         "<textarea autofocus style='font:40px monospace;width:90%25;height:400px' "
         "oninput='document.title=this.value'></textarea>")
@@ -26,7 +26,7 @@ class Session:
         self.name, self.color, self.id = name, color, 0
         env = {**os.environ, "T3OS_AGENT": "claude", "CLAUDE_CODE_SESSION_ID": str(uuid.uuid4())}
         env.pop("DISPLAY", None)
-        self.server = subprocess.Popen([SERVER_PYTHON, SERVER], stdin=subprocess.PIPE, stdout=subprocess.PIPE,
+        self.server = subprocess.Popen(SERVER, stdin=subprocess.PIPE, stdout=subprocess.PIPE,
                                        text=True, env=env)
         self.ask("initialize", {})
 
@@ -41,9 +41,6 @@ class Session:
         if result.get("isError"):
             raise RuntimeError(f"{self.name}: {tool}: {result['content'][0]['text']}")
         return result["content"]
-
-
-SERVER_PYTHON = "/usr/bin/python3"
 
 
 def main() -> int:

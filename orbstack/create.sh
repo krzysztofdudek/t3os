@@ -35,12 +35,20 @@ if orb info "$name" >/dev/null 2>&1; then
   orb start "$name" >/dev/null 2>&1 || true
   root test -e /etc/t3os/settings || fail "the machine $name exists, and it is not a t3os machine. Choose another name"
   user=$(root sed -n 's/^T3OS_USER=//p' /etc/t3os/settings)
+  # An update must not add T3 Code to a machine that was made without it.
+  [[ -n ${T3CODE_CHANNEL:-} ]] || channel=$(root sed -n 's/^T3CODE_CHANNEL=//p' /etc/t3os/settings)
+  channel=${channel:-stable}
   if [[ ${FORCE:-} != 1 && -n $(orb -m "$name" -u "$user" /usr/local/bin/t3os-space list 2>/dev/null) ]]; then
     fail "agents have screens open on $name. Run it again when they are done, or with FORCE=1"
   fi
   snapshot=t3os-before-${commit:0:7}-$(date +%Y%m%d-%H%M%S)
   orb snapshot create "$name" "$snapshot"
-  echo "snapshot: $snapshot. To go back: orb snapshot restore --help"
+  echo "snapshot: $snapshot. To go back: orb snapshot restore $name $snapshot"
+  # Only the two newest of these snapshots stay. Their names end in the time.
+  orb snapshot list "$name" | grep -oE 't3os-before-[0-9a-f]{7}-[0-9]{8}-[0-9]{6}' |
+    awk -F- '{ print $4 $5, $0 }' | sort -r | tail -n +3 | while read -r _ old; do
+      orb snapshot delete "$name" "$old" </dev/null
+    done
 else
   user=${T3OS_USER:-agent}
   [[ $user =~ ^[a-z_][a-z0-9_-]{0,31}$ ]] || fail "T3OS_USER '$user' is not a valid Linux user name"

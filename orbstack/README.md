@@ -70,7 +70,7 @@ python3 -m unittest discover tests
 orbstack/create.sh
 ```
 
-It takes a snapshot first. A file that you changed on the machine stays, and the output names
+It takes a snapshot first, and keeps the two newest of these. A file that you changed on the machine stays, and the output names
 it. It stops while agents have screens open. Claude Code and Codex update themselves each hour,
 and Ubuntu installs its security fixes each day.
 
