@@ -111,7 +111,8 @@ Ultra) and two servers run versions from before 0.0.1.
 
 **Not tested:** laptops, older PCs, Intel Macs.
 
-**Does not work:** ARM processors.
+**Does not work:** PCs with ARM processors. For a Mac with Apple silicon, this fork has
+[t3os in OrbStack](orbstack/README.md).
 
 - **t3os updates only with your yes.** An agent tells you about a new release and
   [updates the PC](docs/daily-use.md#updates) if you agree. The disk layout stays.

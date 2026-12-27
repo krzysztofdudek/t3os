@@ -1,0 +1,63 @@
+# What a machine in OrbStack gets from stick/root. A path that ends in / is a folder.
+# tests/test_orbstack.py fails when a file of stick/root is in no list here.
+# "use" installs it. "own" has a version for OrbStack in orbstack/root. "no" says why not.
+use etc/apt/apt.conf.d/53t3os-apps
+use etc/apt/preferences.d/no-snapd
+use etc/claude-code/
+use etc/codex/
+use etc/gtk-3.0/
+use etc/gtk-4.0/
+use etc/security/
+use etc/ssh/
+use etc/systemd/system/t3os-firewall.service
+use etc/systemd/system/t3os-tailscale.service
+use etc/systemd/user/
+use etc/systemd/user.conf.d/
+use etc/t3os/firewall.nft
+use etc/tmpfiles.d/t3os-spaces.conf
+use etc/update-motd.d/
+use etc/xdg/
+use usr/local/bin/
+use usr/local/lib/t3os/agent-shell.sh
+use usr/local/lib/t3os/desktop_mcp.py
+use usr/local/lib/t3os/packages.sh
+use usr/local/lib/t3os/panel
+use usr/local/lib/t3os/release
+use usr/local/lib/t3os/wait_button.py
+use usr/local/sbin/t3os-desktop-setup
+use usr/local/sbin/t3os-tailscale-join
+use usr/local/share/
+use usr/share/
+own etc/t3os/AGENTS.md
+own etc/systemd/system.conf.d/90-t3os.conf
+no etc/sysctl.d/ all OrbStack machines share one kernel, so this would change the others
+no etc/apt/apt.conf.d/52t3os-kernel OrbStack brings the kernel
+no etc/apt/preferences.d/t3os-kernel OrbStack brings the kernel
+no etc/apt/sources.list.d/t3os-kernel.sources OrbStack brings the kernel
+no usr/local/sbin/t3os-kernel-check OrbStack brings the kernel
+no etc/systemd/system/t3os-kernel-check.service OrbStack brings the kernel
+no etc/modprobe.d/ no hardware
+no etc/udev/ no hardware
+no etc/tmpfiles.d/90-t3os-battery.conf no hardware
+no etc/systemd/system/cpu-performance.service macOS runs the processor
+no etc/systemd/system/hw-watchdog-load.service no hardware watchdog
+no etc/systemd/logind.conf.d/ no lid and no power button
+no etc/systemd/sleep.conf.d/ macOS decides about sleep
+no etc/chrony/ the clock comes from macOS
+no etc/systemd/system/chrony-wait.service.d/ the clock comes from macOS
+no etc/cloud/ no cloud-init
+no etc/gai.conf the network comes from OrbStack
+no etc/networkd-dispatcher/ no Wi-Fi
+no etc/systemd/system/t3os-wifi.service no Wi-Fi
+no usr/local/sbin/t3os-wifi no Wi-Fi
+no etc/systemd/system/net-watchdog.service the network comes from OrbStack
+no etc/systemd/system/net-watchdog.timer the network comes from OrbStack
+no usr/local/sbin/net-watchdog the network comes from OrbStack
+no etc/needrestart/ it is for first boot
+no etc/systemd/system/t3os-firstboot.service install.sh does its work
+no usr/local/sbin/t3os-firstboot install.sh does its work
+no usr/local/lib/t3os/clock.py it is for first boot
+no usr/local/lib/t3os/storage.sh no disks of its own
+no usr/local/lib/t3os/console no login screen
+no etc/t3os/vtrgb no login screen
+no etc/systemd/system/setvtrgb.service.d/ no login screen

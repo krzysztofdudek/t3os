@@ -308,6 +308,8 @@ def boot_power_loss(box: Box) -> Result:
 
 @check("boot", "watchdog", linux_only=True)
 def boot_watchdog(box: Box) -> Result:
+    if platform.release().endswith("-orbstack"):
+        return SKIP, "OrbStack runs this machine, so it has no hardware watchdog"
     panic = read("/proc/sys/kernel/panic").strip()
     watchdog = run(["systemctl", "show", "-p", "RuntimeWatchdogUSec", "--value"])[1].strip()
     issues = []

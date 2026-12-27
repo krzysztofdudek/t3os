@@ -72,6 +72,9 @@ class FileTests(unittest.TestCase):
                 found = re.findall(r"github(?:usercontent)?\.com[/:](?:repos/)?([\w-]+)/t3os\b", path.read_text(errors="ignore"))
                 if found:
                     owners[str(name)] = set(found)
+        # The OrbStack support is in a fork, and its README says where to get it.
+        fork = owners.pop("orbstack/README.md", set())
+        self.assertLessEqual(fork, {"pingdotgg", "krzysztofdudek"})
         self.assertEqual({name: who for name, who in owners.items() if who != {"pingdotgg"}}, {})
         for name in ("README.md", "bin/t3os-doctor", "stick/root/usr/local/bin/t3os"):
             self.assertIn(name, owners)

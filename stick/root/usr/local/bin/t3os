@@ -218,8 +218,15 @@ def first_line(path: str, pattern: str = "(.*)") -> str:
     return " ".join(match.group(1).split()) if match else ""
 
 
+def orbstack() -> bool:
+    """Whether this is a machine in OrbStack on a Mac. orbstack/create.sh made it, and also updates it."""
+    return os.uname().release.endswith("-orbstack")
+
+
 def hardware() -> str:
     """Brand and model, such as `GMKtec NucBox K8 Plus`. Nothing that is unique to one PC."""
+    if orbstack():
+        return f"OrbStack machine ({os.uname().machine})"
     dmi = "/sys/class/dmi/id/"
     vendor, model = first_line(dmi + "sys_vendor"), first_line(dmi + "product_name")
     name = model if model.lower().startswith(vendor.lower()) else f"{vendor} {model}"
@@ -273,7 +280,7 @@ def info(_: argparse.Namespace) -> None:
         print("Waits since the last update: " + "; ".join(map(str, pending)))
     if broken:
         print(f"{broken} lines in {HISTORY} are not readable and were skipped.")
-    cpu = first_line("/proc/cpuinfo", r"^model name\s*:(.*)$")
+    cpu = first_line("/proc/cpuinfo", r"^model name\s*:(.*)$") or os.uname().machine
     memory = int(first_line("/proc/meminfo", r"^MemTotal:\s*(\d+)") or 0) / 1e6
     print(f"PC: {hardware()}, {cpu}, {os.cpu_count()} threads, {memory:.0f} GB RAM, Linux {os.uname().release}")
     drafts = [d for d in read_drafts() if not d.get("sent")]
@@ -434,6 +441,8 @@ def issue_link(report: dict) -> str:
 
 
 def feedback(args: argparse.Namespace) -> None:
+    if orbstack() and args.action not in ("list", "drop"):
+        raise Stop("The t3os team does not support OrbStack, so do not send this. Tell your user what is wrong.")
     if args.action == "list":
         for draft in read_drafts():
             print(f"{'Sent ' + draft['sent'] if draft.get('sent') else 'NOT SENT'}\n{block(draft['id'], draft['report'])}\n")
@@ -569,6 +578,8 @@ def update(args: argparse.Namespace) -> None:
         return
     if not entries:
         raise Stop(f"There is no record in {HISTORY}. UPDATING.md says how to start one: t3os update")
+    if orbstack() and args.action != "declined":
+        raise Stop("On OrbStack the Mac updates this machine and keeps the record: t3os update")
     now, start = entries[-1], open_start(entries)
     line = {"time": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"), "kind": "",
             **{key: now.get(key) for key in ("version", "stage", "commit", "modified")}}
@@ -631,6 +642,16 @@ def show_update(entries: List[dict]) -> None:
                    or number(newest.version) < number(now.get("version"))):
         # A release can have been withdrawn even when there is nothing to install.
         prune_guides(newest, keep_older=True)
+        return
+    if orbstack():
+        print("""
+This is an OrbStack machine, so do not change its files yourself. Your user updates it on the Mac, in their
+checkout of t3os for OrbStack, when no agent works here:
+
+  git fetch upstream --tags && git merge v<version>
+  orbstack/create.sh <name of this machine>
+
+It takes a snapshot first, and it keeps files that somebody changed here.""")
         return
     copy, note = newest_copy(newest)
     text = copy.read("UPDATING.md")

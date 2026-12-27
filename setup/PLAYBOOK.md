@@ -10,6 +10,10 @@ Your job: get the user from nothing to a working box they can use from T3
 Code, with as little work for them as possible. You do the computer work. The
 user does only what needs hands, eyes, a password, or a decision.
 
+**Does the user want t3os on their Mac, in OrbStack?** Then there is no PC, no USB drive and
+no disk to erase. Follow [orbstack/README.md](../orbstack/README.md) instead of this playbook.
+The rules about secrets below still hold.
+
 ## Rules
 
 These come from real setup sessions. Each one fixed a failure that happened.

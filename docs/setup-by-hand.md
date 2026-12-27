@@ -234,5 +234,5 @@ We tested this with QEMU and KVM on Linux, also with the disk and CD drive that 
 uses by default. It also works in Hyper-V: Generation 2, static memory, an External virtual
 switch, and Secure Boot with the template `Microsoft UEFI Certificate Authority`. It also
 works in VMware ESXi 8: UEFI with Secure Boot off, PVSCSI disk, VMXNET3 network, and a SATA
-CD drive. We did not test VirtualBox. A Mac with Apple silicon does not work, because it has
-another kind of processor.
+CD drive. We did not test VirtualBox. The installer does not start on a Mac with Apple
+silicon, because it has another kind of processor. Use [OrbStack](../orbstack/README.md) there.

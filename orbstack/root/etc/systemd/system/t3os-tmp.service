@@ -1,0 +1,19 @@
+# /tmp on the disk. OrbStack mounts a RAM disk there before systemd starts, so masking
+# tmp.mount, as the installer of a PC does, has no effect here.
+[Unit]
+Description=t3os: /tmp on the disk and not in memory
+DefaultDependencies=no
+Before=systemd-tmpfiles-setup.service sysinit.target shutdown.target
+Conflicts=shutdown.target
+ConditionPathIsMountPoint=/tmp
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+ExecStart=/usr/bin/umount /tmp
+ExecStart=/usr/bin/chmod 1777 /tmp
+# A restart empties a RAM disk, and X servers leave lock files that would block a screen.
+ExecStart=/usr/bin/find /tmp -xdev -mindepth 1 -delete
+
+[Install]
+WantedBy=sysinit.target
