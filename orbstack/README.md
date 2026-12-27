@@ -94,7 +94,7 @@ the notes for agents. Then decide if the machine needs it.
 ## Not tested yet
 
 - Joining a tailnet with `TS_AUTHKEY_FILE`, and pairing T3 Code over it
-- Work of a signed-in Claude Code or Codex on its screen. The check below drives the screens directly
+- Work of a signed-in Codex on its screen. Two Claude Code sessions at the same time worked
 - Taking a newer t3os release, because there is none yet
 
 ## Check it
